@@ -173,6 +173,7 @@ function renderList(){
    problems.map(p=>'<div class="item '+(cur===p.id?'on':'')+'" data-id="'+p.id+'"><b>'+(solved[p.id]?'<span class="done">✓</span> ':'')+esc(p.title)+'</b><span class="badge '+p.diff+'">'+p.diff+'</span></div>').join('');
   document.querySelectorAll('.item').forEach(e=>e.onclick=()=>select(e.dataset.id));
 }
+  <!--
 function select(id){
   cur=id;const p=P();
   $('code').value=codes[id]??(p?p.starter||'# write your solution\n':FREE);
@@ -183,6 +184,7 @@ function select(id){
   $('stdin').value=p?.tests[0]?.i??'';
   renderList();gutter();
 }
+    -->
 function gutter(){const n=$('code').value.split('\n').length;$('gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}
 $('code').addEventListener('input',()=>{gutter();codes[cur]=$('code').value;saveAll()});
 $('code').addEventListener('scroll',()=>$('gut').scrollTop=$('code').scrollTop);
