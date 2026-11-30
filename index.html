@@ -72,10 +72,7 @@ input[type=text],select,.fld{width:100%;border:1px solid var(--line);border-radi
 </style>
 </head>
 <body>
-  <header>
-    Created by Sagarla Sai Ram | Founder of Medhasya Technologies
-  </header>
-  <span class="logo">🐍 PyLab</span><span class="tag">Real CPython · numpy · pandas · matplotlib · any pip package</span>
+  <span class="logo">🐍 PyLab</span>
   <span class="sp"></span><span class="badge Medium" id="status">⏳ Python not loaded</span>
   <button class="sm" id="theme">🌓 Theme</button>
 </header>
@@ -180,7 +177,7 @@ function select(id){
   cur=id;const p=P();
   $('code').value=codes[id]??(p?p.starter||'# write your solution\n':FREE);
   const pv=$('prob');
-  if(!p){pv.innerHTML='<h2>🧪 Playground</h2><p>A free space to write and run Python. Add your own problems with the “+ Add” button on the left, then solve them here.</p>'}
+  if(!p){pv.innerHTML='<h2></h2>'}
   else{pv.innerHTML='<h2>'+esc(p.title)+' <span class="badge '+p.diff+'">'+p.diff+'</span><button class="sm" id="editP" style="margin-left:auto">✎ Edit</button></h2><p>'+esc(p.desc)+'</p><div class="io"><div><small>Example input</small><pre>'+esc(p.tests[0]?.i??'')+'</pre></div><div><small>Example output</small><pre>'+esc(p.tests[0]?.o??'')+'</pre></div></div>';
     $('editP').onclick=()=>openForm(p)}
   $('stdin').value=p?.tests[0]?.i??'';
