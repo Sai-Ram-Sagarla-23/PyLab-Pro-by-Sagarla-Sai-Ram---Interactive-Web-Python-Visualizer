@@ -69,6 +69,8 @@ label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
 input[type=text],select,.fld{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
 .fld.mono{font:13px ui-monospace,Menlo,monospace}
 .trow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px}
+.dsi{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.dsi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Notes */
 .notes .nh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .notes .nh b{flex:1;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
@@ -90,6 +92,15 @@ input[type=text],select,.fld{width:100%;border:1px solid var(--line);border-radi
   <aside class="card side" style="align-self:start">
     <h3>Problems <button class="sm pri" id="addBtn">+ Add</button></h3>
     <div id="list"></div>
+    <div class="ds">
+      <h3 style="margin-top:18px">📁 Datasets</h3>
+      <input type="file" id="dsIn" multiple hidden>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="sm pri" id="dsUp">⬆ Upload</button><button class="sm" id="dsSample">Sample</button>
+      </div>
+      <div id="dsList" style="margin-top:8px"></div>
+      <small class="mut" style="display:block;margin-top:6px">Use the file name in code, e.g. <code>pd.read_csv("data.csv")</code>. Files reset on page refresh.</small>
+    </div>
   </aside>
 
   <section class="main">
@@ -268,6 +279,7 @@ function ensurePy(){
 }
 async function execPy(code,stdin,trace){
   let p;try{p=await ensurePy()}catch(e){return{out:'',err:String(e),steps:[],imgs:[]}}
+  try{syncDs(p)}catch(e){}
   const tried=new Set();let r;
   for(let k=0;k<6;k++){
     try{setStatus('⏳ Loading packages…');await p.loadPackagesFromImports(code)}catch(e){}
@@ -399,6 +411,39 @@ $('nMode').onclick=()=>{nEditing=!nEditing;renderNotes();if(nEditing)$('nEdit').
 $('nHide').onclick=()=>{const b=$('nBody');b.hidden=!b.hidden;$('nHide').textContent=b.hidden?'▸':'▾'};
 $('nA').onclick=()=>{nFs=Math.max(12,nFs-2);$('nView').style.fontSize=nFs+'px'};
 $('nB').onclick=()=>{nFs=Math.min(40,nFs+2);$('nView').style.fontSize=nFs+'px'};
+
+/* ---------- Datasets ---------- */
+const dsFiles={},dsSynced=new Set();
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function syncDs(p){for(const n in dsFiles){if(!dsSynced.has(n)){p.FS.writeFile(n,dsFiles[n]);dsSynced.add(n)}}}
+function renderDs(){
+  const k=Object.keys(dsFiles);
+  $('dsList').innerHTML=k.length?k.map(n=>'<div class="dsi"><span title="'+esc(n)+'">'+esc(n)+' <small class="mut">'+fmtSize(dsFiles[n].length)+'</small></span><button class="sm" data-n="'+encodeURIComponent(n)+'">✕</button></div>').join(''):'<small class="mut">No files yet</small>';
+  $('dsList').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const n=decodeURIComponent(b.dataset.n);delete dsFiles[n];dsSynced.delete(n);
+    if(py){try{py.FS.unlink(n)}catch(e){}}
+    renderDs();
+  });
+}
+async function addDs(name,bytes){
+  name=name.replace(/\s+/g,'_');dsFiles[name]=bytes;dsSynced.delete(name);renderDs();
+  if(/\.xlsx?$/i.test(name)){try{const p=await ensurePy();await p.loadPackage('openpyxl')}catch(e){}}
+}
+$('dsUp').onclick=()=>$('dsIn').click();
+$('dsIn').onchange=async e=>{
+  for(const f of e.target.files){
+    if(f.size>50*1048576){alert(f.name+' is larger than 50 MB – too big for the browser.');continue}
+    await addDs(f.name,new Uint8Array(await f.arrayBuffer()));
+  }
+  e.target.value='';
+};
+$('dsSample').onclick=()=>{
+  const rows=['name,age,city,marks'];
+  const names=['Asha','Ravi','Sneha','Kiran','Meena','Arjun','Divya','Rahul','Priya','Vikram'],cities=['Hyderabad','Chennai','Pune','Delhi'];
+  names.forEach((n,i)=>rows.push([n,18+i%6,cities[i%4],55+((i*13)%45)].join(',')));
+  addDs('students.csv',new TextEncoder().encode(rows.join('\n')+'\n'));
+};
+renderDs();
 
 select('free');
 ensurePy().catch(()=>{});
