@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PyLab Pro - Web Python Compiler by Sagarla Sai Ram</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1c2233;--mut:#6b7490;--line:#e2e6f0;--acc:#5b5ff5;--acc2:#8b5cf6;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--code:#0f1420;--codeink:#e6e9f5;--hl:#fde68a;--chg:#dcfce7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f1a;--card:#141a2b;--ink:#e6e9f5;--mut:#8b94b3;--line:#232b42;--hl:#4a3f10;--chg:#12361f}}
+:root[data-theme="dark"]{--bg:#0b0f1a;--card:#141a2b;--ink:#e6e9f5;--mut:#8b94b3;--line:#232b42;--hl:#4a3f10;--chg:#12361f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.logo{font-weight:800;font-size:20px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header .sp{flex:1}.tag{color:var(--mut);font-size:13px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:9px;transition:.15s}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;font-weight:600}
+.ok{background:var(--ok);color:#fff;border:0;font-weight:600}.sm{padding:4px 10px;font-size:13px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;padding:16px 20px;max-width:1700px;margin:auto}
+@media(max-width:860px){.layout{grid-template-columns:1fr;padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.side h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+.item{padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.item:hover{background:var(--bg)}.item.on{background:var(--bg);border-color:var(--acc)}
+.item b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.Easy{background:#dcfce7;color:#166534}.Medium{background:#fef3c7;color:#92400e}.Hard{background:#fee2e2;color:#991b1b}
+.done{color:var(--ok);font-weight:700}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.prob h2{margin:0 0 6px;font-size:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prob p{margin:6px 0;white-space:pre-wrap;color:var(--mut)}
+.io{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.io div{flex:1;min-width:140px}.io small{color:var(--mut);display:block;font-size:12px}
+pre,.mono,textarea.code{font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;white-space:pre-wrap;word-break:break-word}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.bar .sp{flex:1}
+.ed{display:flex;background:var(--code);border-radius:10px;overflow:hidden;height:380px}
+.gut{padding:10px 8px;color:#5d6788;text-align:right;user-select:none;overflow:hidden;min-width:42px;background:#0b0f19;white-space:pre}
+textarea.code{flex:1;background:transparent;color:var(--codeink);border:0;outline:0;resize:none;padding:10px;white-space:pre;overflow:auto;tab-size:4}
+.gut{font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.stdin{width:100%;margin-top:8px;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px;font:13px ui-monospace,Menlo,monospace;resize:vertical}
+.tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 14px;color:var(--mut)}
+.tab.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+.out{background:var(--code);color:var(--codeink);border-radius:10px;padding:12px;min-height:120px;max-height:320px;overflow:auto;white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,monospace}
+.out .err{color:#ff8a8a}.out .dim{color:#7d87a8}
+.test{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.test.p{border-left:4px solid var(--ok)}.test.f{border-left:4px solid var(--bad)}
+.test .h{font-weight:600;display:flex;justify-content:space-between}
+#tests,#p-viz{max-height:490px;overflow:auto}
+.prob p{max-height:90px;overflow:auto}
+.vz{display:grid;grid-template-columns:1fr;gap:12px}
+.vcode{max-height:200px}
+.vcode{background:var(--code);color:var(--codeink);border-radius:10px;padding:8px 0;max-height:360px;overflow:auto;font:13.5px/1.5 ui-monospace,Menlo,monospace}
+.vl{display:flex;white-space:pre;padding:0 10px}.vl i{color:#5d6788;min-width:34px;font-style:normal;user-select:none}
+.vl.cur{background:#4a3f10;color:#fff}.vl.cur i{color:#fbbf24}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}td.v{font-family:ui-monospace,Menlo,monospace;word-break:break-all}tr.chg td{background:var(--chg)}
+.ctl{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.ctl input[type=range]{flex:1;min-width:120px}
+.mut{color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(5,8,18,.6)}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+input[type=text],select,.fld{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
+.fld.mono{font:13px ui-monospace,Menlo,monospace}
+.trow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px}
+.dsi{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.dsi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Notebook cells */
+.cell{border:1px solid var(--line);border-radius:12px;margin-bottom:14px;padding:8px 10px;background:var(--card)}
+.cell:focus-within{border-color:var(--acc)}
+.ch{display:flex;gap:6px;align-items:center;margin-bottom:6px}.ch .sp{flex:1}
+.cn{font:12px ui-monospace,Menlo,monospace;color:var(--acc);font-weight:600}
+.cell .ed{height:auto}
+.cell textarea.code{min-height:150px;overflow-y:hidden}
+.cell textarea.code,.cell .gut{font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cout{min-height:0;max-height:460px;margin-top:8px}
+.addc{width:100%;border-style:dashed;color:var(--mut);padding:10px}
+/* Notes */
+.notes .nh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.notes .nh b{flex:1;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+#nEdit{margin-top:10px;min-height:140px;resize:vertical;font:14px/1.6 ui-monospace,Menlo,monospace}
+#nView{margin-top:10px;font-size:17px;line-height:1.65;max-height:320px;overflow:auto}
+#nView h1,#nView h2,#nView h3{margin:.4em 0 .2em}
+#nView code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font:.9em ui-monospace,Menlo,monospace}
+#nView pre{margin:8px 0}#nView ul{margin:.3em 0;padding-left:22px}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">🐍 PyLab</span>
+  <span class="sp"></span><span class="badge Medium" id="status">⏳ Python not loaded</span>
+  <button class="sm" id="theme">🌓 Theme</button>
+</header>
+
+<div class="layout">
+  <aside class="card side" style="align-self:start">
+    <h3>Problems <button class="sm pri" id="addBtn">+ Add</button></h3>
+    <div id="list"></div>
+    <div class="ds">
+      <h3 style="margin-top:18px">📁 Datasets</h3>
+      <input type="file" id="dsIn" multiple hidden>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="sm pri" id="dsUp">⬆ Upload</button><button class="sm" id="dsSample">Sample</button>
+      </div>
+      <div id="dsList" style="margin-top:8px"></div>
+      <small class="mut" style="display:block;margin-top:6px">Use the file name in code, e.g. <code>pd.read_csv("data.csv")</code>. Files reset on page refresh.</small>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="card prob" id="prob"></div>
+
+    <div class="card notes" id="notes">
+      <div class="nh"><b>📝 Notes</b>
+        <button class="sm" id="nA">A−</button><button class="sm" id="nB">A+</button>
+        <button class="sm" id="nMode">✎ Edit</button><button class="sm" id="nHide">▾</button></div>
+      <div id="nBody">
+        <textarea class="fld" id="nEdit" hidden placeholder="# Heading&#10;- bullet&#10;**bold**, `code`&#10;```&#10;code block&#10;```"></textarea>
+        <div id="nView"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bar">
+        <button class="pri" id="run">▶ Run All</button>
+        <button class="ok" id="test">✔ Run tests</button>
+        <button id="viz" style="border-color:var(--acc2);color:var(--acc2)">👁 Visualize</button>
+        <button id="restart" class="sm">⟲ Restart</button>
+        <button id="reset" class="sm">↺ Reset code</button>
+        <span class="sp"></span><span class="mut" style="font-size:12px">Shift+Enter: run cell &amp; next · Ctrl/⌘+Enter: run cell</span>
+      </div>
+      <div id="cells"></div>
+      <button class="addc" id="addCell">＋ Add code cell</button>
+      <textarea class="stdin" id="stdin" placeholder="Input for input() — one value per line (optional)"></textarea>
+    </div>
+
+    <div class="card" id="aux" hidden>
+      <div class="tabs">
+        <button class="tab on" data-t="tests">Test results</button>
+        <button class="tab" data-t="viz">Visualizer</button>
+      </div>
+      <div id="p-tests"><div id="tests" class="mut">Open a problem and press “Run tests”.</div></div>
+      <div id="p-viz" hidden>
+        <div id="vempty" class="mut">Press “Visualize” to step through your code line by line and watch variables change.</div>
+        <div id="vbody" hidden>
+          <div class="ctl">
+            <button class="sm" id="first">⏮</button><button class="sm" id="prev">◀ Prev</button>
+            <button class="sm pri" id="play">▶ Play</button>
+            <button class="sm" id="next">Next ▶</button><button class="sm" id="last">⏭</button>
+            <input type="range" id="slider" min="0" max="0" value="0"><span class="mut" id="stepno"></span>
+          </div>
+          <div class="vz">
+            <div><div class="mut" style="font-size:12px;margin-bottom:4px">CODE (current line highlighted)</div><div class="vcode" id="vcode"></div></div>
+            <div>
+              <div class="mut" style="font-size:12px;margin-bottom:4px" id="scopeLbl">VARIABLES</div>
+              <table><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody id="vars"></tbody></table>
+              <div class="mut" style="font-size:12px;margin:12px 0 4px">OUTPUT SO FAR</div>
+              <div class="out" id="vout" style="min-height:60px;max-height:150px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <h2 style="margin:0 0 4px" id="dTitle">Add a problem</h2>
+  <label>Title</label><input type="text" id="fTitle" placeholder="e.g. Count vowels">
+  <label>Difficulty</label><select id="fDiff"><option>Easy</option><option>Medium</option><option>Hard</option></select>
+  <label>Description</label><textarea class="fld" id="fDesc" rows="4" placeholder="Describe the problem, input and output format…"></textarea>
+  <label>Starter code (optional)</label><textarea class="fld mono" id="fStart" rows="3" placeholder="# your code here"></textarea>
+  <label>Test cases (input → expected output)</label>
+  <div id="fTests"></div>
+  <button class="sm" id="addT" type="button">+ Add test case</button>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+    <button id="dDel" class="sm" style="color:var(--bad);margin-right:auto" hidden>Delete</button>
+    <button id="dCancel">Cancel</button><button class="pri" id="dSave">Save problem</button>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- Data ---------- */
+const SEED=[
+ {id:'p1',title:'Sum of two numbers',diff:'Easy',desc:'Read two integers from one line (space separated) and print their sum.',starter:'a, b = map(int, input().split())\n# print the sum\n',tests:[{i:'3 5',o:'8'},{i:'-2 10',o:'8'},{i:'100 250',o:'350'}]},
+ {id:'p2',title:'FizzBuzz',diff:'Easy',desc:'Read n. For each number from 1 to n print "Fizz" if divisible by 3, "Buzz" if divisible by 5, "FizzBuzz" if both, otherwise the number. One per line.',starter:'n = int(input())\n',tests:[{i:'5',o:'1\n2\nFizz\n4\nBuzz'},{i:'15',o:'1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz'}]},
+ {id:'p3',title:'Palindrome check',diff:'Medium',desc:'Read a word. Print YES if it reads the same backwards (ignore case), otherwise NO.',starter:'s = input()\n',tests:[{i:'Level',o:'YES'},{i:'python',o:'NO'},{i:'Racecar',o:'YES'}]}
+];
+let problems=[],cur='free',codes={};
+try{problems=JSON.parse(store.get('pylab-problems')||'null')||SEED}catch(e){problems=SEED}
+try{codes=JSON.parse(store.get('pylab-codes')||'{}')}catch(e){codes={}}
+let solved={};try{solved=JSON.parse(store.get('pylab-solved')||'{}')}catch(e){}
+const saveAll=()=>{store.set('pylab-problems',JSON.stringify(problems));store.set('pylab-codes',JSON.stringify(codes));store.set('pylab-solved',JSON.stringify(solved))};
+const FREE='# Free playground – write anything!\nname = "PyLab"\ntotal = 0\nfor i in range(1, 4):\n    total += i\n    print(i, total)\nprint("Hello,", name, total)\n';
+const P=()=>problems.find(p=>p.id===cur);
+let cells=[],execN=0,running=false;
+
+/* ---------- Sidebar & problem view ---------- */
+function renderList(){
+  $('list').innerHTML='<div class="item '+(cur==='free'?'on':'')+'" data-id="free"><b>🧪 Playground</b></div>'+
+   problems.map(p=>'<div class="item '+(cur===p.id?'on':'')+'" data-id="'+p.id+'"><b>'+(solved[p.id]?'<span class="done">✓</span> ':'')+esc(p.title)+'</b><span class="badge '+p.diff+'">'+p.diff+'</span></div>').join('');
+  document.querySelectorAll('.item').forEach(e=>e.onclick=()=>select(e.dataset.id));
+}
+function select(id){
+  cur=id;const p=P();
+  loadCells();
+  const pv=$('prob');
+  if(!p){pv.innerHTML='';pv.hidden=true}
+  else{pv.hidden=false;pv.innerHTML='<h2>'+esc(p.title)+' <span class="badge '+p.diff+'">'+p.diff+'</span><button class="sm" id="editP" style="margin-left:auto">✎ Edit</button></h2><p>'+esc(p.desc)+'</p><div class="io"><div><small>Example input</small><pre>'+esc(p.tests[0]?.i??'')+'</pre></div><div><small>Example output</small><pre>'+esc(p.tests[0]?.o??'')+'</pre></div></div>';
+    $('editP').onclick=()=>openForm(p)}
+  $('stdin').value=p?.tests[0]?.i??'';
+  $('aux').hidden=true;
+  renderList();loadNotes();
+}
+
+/* ---------- Notebook cells ---------- */
+const allCode=()=>cells.map(c=>c.code).join('\n');
+const saveCells=()=>{codes[cur]=cells.map(c=>c.code);saveAll()};
+function loadCells(){
+  const p=P();let v=codes[cur];
+  if(typeof v==='string')v=[v];
+  if(!Array.isArray(v)||!v.length)v=[p?p.starter||'# write your solution\n':FREE];
+  cells=v.map(code=>({code,html:'',n:0}));renderCells();
+}
+const fit=(ta,g)=>{
+  ta.style.height='auto';ta.style.height=Math.max(150,ta.scrollHeight+16)+'px';
+  g.textContent=Array.from({length:ta.value.split('\n').length},(_,i)=>i+1).join('\n');
+};
+function focusCell(i){const t=$('cells').children[i]?.querySelector('textarea');if(t){t.focus();t.scrollIntoView({block:'nearest'})}}
+function insertCell(i,code=''){cells.splice(i,0,{code,html:'',n:0});saveCells();renderCells();focusCell(i)}
+function showOut(c){
+  const i=cells.indexOf(c),el=$('cells').children[i];if(!el)return;
+  const o=el.querySelector('.cout');o.innerHTML=c.html;o.hidden=!c.html;
+  el.querySelector('.cn').textContent='In ['+(c.n||' ')+']:';
+}
+function renderCells(){
+  const box=$('cells');box.innerHTML='';
+  cells.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='cell';
+    d.innerHTML='<div class="ch"><span class="cn"></span><span class="sp"></span><button class="sm crun" title="Run cell (Shift+Enter)">▶ Run</button><button class="sm" data-a="add" title="Add cell below">＋</button><button class="sm" data-a="up" title="Move up">↑</button><button class="sm" data-a="dn" title="Move down">↓</button><button class="sm" data-a="del" title="Delete cell">🗑</button></div><div class="ed"><div class="gut"></div><textarea class="code" spellcheck="false" autocapitalize="off"></textarea></div><div class="out cout" hidden></div>';
+    box.appendChild(d);
+    const ta=d.querySelector('textarea'),g=d.querySelector('.gut'),rb=d.querySelector('.crun');
+    ta.value=c.code;fit(ta,g);showOut(c);rb.disabled=running;
+    ta.addEventListener('input',()=>{c.code=ta.value;fit(ta,g);saveCells()});
+    ta.addEventListener('keydown',e=>{
+      if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));return}
+      if(e.key==='Enter'&&e.shiftKey){e.preventDefault();runCell(c);if(i===cells.length-1)insertCell(i+1);else focusCell(i+1);return}
+      if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCell(c);return}
+      if(e.key==='Enter'){const v=ta.value,s=ta.selectionStart,ls=v.lastIndexOf('\n',s-1)+1,line=v.slice(ls,s);
+        let ind=line.match(/^ */)[0];if(/:\s*$/.test(line))ind+='    ';e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}
+    });
+    rb.onclick=()=>runCell(c);
+    d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+      const a=b.dataset.a;
+      if(a==='add')insertCell(cells.indexOf(c)+1);
+      else if(a==='up'||a==='dn'){const k=cells.indexOf(c),j=a==='up'?k-1:k+1;if(j<0||j>=cells.length)return;[cells[k],cells[j]]=[cells[j],cells[k]];saveCells();renderCells();focusCell(j)}
+      else if(a==='del'){if(cells.length===1){c.code='';c.html='';c.n=0}else cells.splice(cells.indexOf(c),1);saveCells();renderCells()}
+    });
+  });
+}
+$('addCell').onclick=()=>insertCell(cells.length);
+
+async function runCell(c){
+  if(running)return false;
+  busy(true);
+  c.html='<span class="dim">Running… (first run loads Python, about 10 seconds)</span>';showOut(c);
+  const r=await execPy(c.code,$('stdin').value,false,false);
+  c.n=++execN;c.html=outHtml(r);showOut(c);
+  busy(false);return !!r.err;
+}
+$('run').onclick=async()=>{
+  if(running)return;
+  if(py){try{py.globals.get('__pylab_reset')()}catch(e){}}
+  for(const c of cells.slice()){if(await runCell(c))break}
+};
+$('restart').onclick=()=>{
+  if(running)return;
+  if(py){try{py.globals.get('__pylab_reset')()}catch(e){}}
+  execN=0;cells.forEach(c=>{c.n=0;showOut(c)});
+  setStatus('↻ Kernel restarted');setTimeout(()=>setStatus('● Python ready','Easy'),1500);
+};
+$('reset').onclick=()=>{delete codes[cur];saveAll();select(cur)};
+
+const HARNESS=`
+import sys, io, json, traceback, base64, types, os, warnings, ast
+os.environ["MPLBACKEND"]="AGG"
+warnings.filterwarnings("ignore", message=".*non-interactive.*")
+warnings.filterwarnings("ignore", message="(?s).*Pyarrow.*", category=DeprecationWarning)
+__pylab_ns={"__name__":"__main__"}
+def __pylab_reset():
+    __pylab_ns.clear(); __pylab_ns["__name__"]="__main__"
+    if "matplotlib.pyplot" in sys.modules:
+        sys.modules["matplotlib.pyplot"].close("all")
+def __pylab_run(code, stdin, trace, fresh):
+    out=io.StringIO(); steps=[]; err=None; imgs=[]
+    so,se,si=sys.stdout,sys.stderr,sys.stdin
+    sys.stdout=out; sys.stderr=out; sys.stdin=io.StringIO(stdin)
+    g={"__name__":"__main__"} if fresh else __pylab_ns
+    skip=(types.ModuleType,types.FunctionType,type,types.BuiltinFunctionType)
+    def fmt(f):
+        r=[]
+        for k,v in list(f.f_locals.items()):
+            if k.startswith("__") or isinstance(v,skip): continue
+            try: r.append([k,repr(v)[:80]])
+            except Exception: r.append([k,"<unprintable>"])
+        return r
+    def tracer(frame,event,arg):
+        if frame.f_code.co_filename!="<viz>": return None
+        if event=="line":
+            if len(steps)>=1500: raise RuntimeError("Visualizer stopped: more than 1500 steps")
+            steps.append([frame.f_lineno,frame.f_code.co_name,fmt(frame),out.getvalue()])
+        return tracer
+    try:
+        tree=ast.parse(code,"<viz>")
+        last=None
+        if tree.body and isinstance(tree.body[-1],ast.Expr):
+            last=ast.Expression(tree.body.pop().value)
+        c=compile(tree,"<viz>","exec")
+        c2=compile(last,"<viz>","eval") if last is not None else None
+        if trace: sys.settrace(tracer)
+        try:
+            exec(c,g)
+            if c2 is not None:
+                v=eval(c2,g)
+                if v is not None: print(repr(v))
+        finally: sys.settrace(None)
+    except BaseException as e:
+        ln=getattr(e,"lineno",None) if isinstance(e,SyntaxError) else None
+        for fr in traceback.extract_tb(e.__traceback__):
+            if fr.filename=="<viz>": ln=fr.lineno
+        err=(("Line %s: "%ln) if ln else "")+"".join(traceback.format_exception_only(type(e),e)).strip()
+    finally:
+        sys.stdout,sys.stderr,sys.stdin=so,se,si
+    try:
+        if "matplotlib.pyplot" in sys.modules:
+            plt=sys.modules["matplotlib.pyplot"]
+            for n in plt.get_fignums():
+                b=io.BytesIO(); plt.figure(n).savefig(b,format="png",bbox_inches="tight"); imgs.append(base64.b64encode(b.getvalue()).decode())
+            plt.close("all")
+    except Exception: pass
+    return json.dumps({"out":out.getvalue(),"err":err,"steps":steps,"imgs":imgs})
+`;
+let py=null,pyLoading=null;
+const setStatus=(t,c)=>{const s=$('status');s.textContent=t;s.className='badge '+(c||'Medium')};
+function ensurePy(){
+  if(py)return Promise.resolve(py);
+  if(typeof loadPyodide==='undefined')return Promise.reject('Could not load Pyodide. Open this file with an internet connection (not from a restricted sandbox).');
+  if(!pyLoading){setStatus('⏳ Loading Python…');pyLoading=loadPyodide().then(p=>{p.runPython(HARNESS);py=p;setStatus('● Python ready','Easy');return p}).catch(e=>{setStatus('✘ Python failed','Hard');throw e})}
+  return pyLoading;
+}
+async function execPy(code,stdin,trace,fresh){
+  let p;try{p=await ensurePy()}catch(e){return{out:'',err:String(e),steps:[],imgs:[]}}
+  try{syncDs(p)}catch(e){}
+  const tried=new Set();let r;
+  for(let k=0;k<6;k++){
+    try{setStatus('⏳ Loading packages…');await p.loadPackagesFromImports(code)}catch(e){}
+    try{
+      p.globals.set('__src',code);
+      const miss=JSON.parse(p.runPython('import importlib.util,json\nfrom pyodide.code import find_imports\njson.dumps([m for m in find_imports(__src) if importlib.util.find_spec(m) is None])'));
+      for(const m of miss){if(tried.has(m))continue;tried.add(m);setStatus('⏳ pip install '+m+'…');await p.loadPackage('micropip');await p.pyimport('micropip').install(m)}
+    }catch(e){}
+    setStatus('⏳ Running…');
+    r=JSON.parse(p.globals.get('__pylab_run')(code,stdin||'',!!trace,!!fresh));
+    const m=r.err&&r.err.match(/No module named '([\w]+)/);
+    if(!m||tried.has(m[1]))break;
+    tried.add(m[1]);setStatus('⏳ pip install '+m[1]+'…');
+    try{await p.loadPackage('micropip');await p.pyimport('micropip').install(m[1])}catch(e){r.err+='\n(pip could not install "'+m[1]+'" – it may need native code that browsers cannot run)';break}
+  }
+  setStatus('● Python ready','Easy');return r;
+}
+const runQuiet=(c,s)=>execPy(c,s,false,true);
+const imgHtml=r=>(r.imgs||[]).map(b=>'<img src="data:image/png;base64,'+b+'" style="max-width:100%;background:#fff;border-radius:8px;margin-top:8px;display:block">').join('');
+const outHtml=r=>esc(r.out)+(r.err?'<span class="err">'+(r.out?'\n':'')+esc(r.err)+'</span>':'')+imgHtml(r);
+
+function show(t){
+  $('aux').hidden=false;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['tests','viz'].forEach(k=>$('p-'+k).hidden=k!==t);
+  $('aux').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.t));
+const busy=f=>{running=f;['run','test','viz','restart'].forEach(k=>$(k).disabled=f);document.querySelectorAll('.crun').forEach(b=>b.disabled=f)};
+
+const norm=s=>s.replace(/\r/g,'').split('\n').map(l=>l.trimEnd()).join('\n').trim();
+$('test').onclick=async()=>{
+  const p=P();show('tests');
+  if(!p){$('tests').innerHTML='<span class="mut">Select a problem first – the playground has no test cases.</span>';return}
+  if(!p.tests.length){$('tests').innerHTML='<span class="mut">This problem has no test cases. Edit it to add some.</span>';return}
+  busy(true);$('tests').innerHTML='<span class="mut">Running tests…</span>';
+  let html='',pass=0;const code=allCode();
+  for(let i=0;i<p.tests.length;i++){
+    const t=p.tests[i],r=await runQuiet(code,t.i),ok=!r.err&&norm(r.out)===norm(t.o);if(ok)pass++;
+    html+='<div class="test '+(ok?'p':'f')+'"><div class="h"><span>Test '+(i+1)+'</span><span style="color:var(--'+(ok?'ok':'bad')+')">'+(ok?'✔ Passed':'✘ Failed')+'</span></div>'+
+     '<small class="mut">Input</small><pre>'+esc(t.i)+'</pre><small class="mut">Expected</small><pre>'+esc(t.o)+'</pre>'+(ok?'':'<small class="mut">Your output</small><pre>'+esc(r.out)+(r.err?'\n'+esc(r.err):'')+'</pre>')+'</div>';
+  }
+  const all=pass===p.tests.length;if(all){solved[p.id]=1;saveAll();renderList()}
+  $('tests').innerHTML='<div style="font-weight:700;margin-bottom:10px;color:var(--'+(all?'ok':'warn')+')">'+(all?'🎉 All tests passed! Problem solved.':pass+' / '+p.tests.length+' tests passed')+'</div>'+html;
+  busy(false);
+};
+
+/* ---------- Visualizer (real sys.settrace) ---------- */
+let steps=[],vlines=[],pos=0,timer=null;
+$('viz').onclick=async()=>{
+  show('viz');busy(true);$('vempty').hidden=false;$('vbody').hidden=true;$('vempty').textContent='Tracing your program (all cells together)…';
+  const code=allCode(),r=await execPy(code,$('stdin').value,true,true);
+  steps=r.steps.map(s=>({line:s[0],fn:s[1],vars:s[2],out:s[3]}));
+  if(!steps.length&&!r.err){$('vempty').textContent='Nothing to trace – write some code first.';busy(false);return}
+  steps.push({line:null,fn:'',vars:steps.length?steps[steps.length-1].vars:[],out:r.out,end:true,err:r.err});
+  vlines=code.split('\n');pos=0;$('slider').max=steps.length-1;
+  $('vempty').hidden=true;$('vbody').hidden=false;
+  $('vcode').innerHTML=vlines.map((l,i)=>'<div class="vl" id="vl'+(i+1)+'"><i>'+(i+1)+'</i>'+esc(l||' ')+'</div>').join('');
+  draw();busy(false);
+};
+function draw(){
+  const s=steps[pos],pv=pos>0?steps[pos-1]:null;
+  document.querySelectorAll('.vl.cur').forEach(e=>e.classList.remove('cur'));
+  if(s.line){const e=$('vl'+s.line);e.classList.add('cur');const c=$('vcode');if(e.offsetTop<c.scrollTop||e.offsetTop>c.scrollTop+c.clientHeight-40)c.scrollTop=e.offsetTop-80}
+  $('scopeLbl').textContent=s.end?'FINAL VARIABLES':'VARIABLES  ·  '+(s.fn==='<module>'?'global scope':'inside '+s.fn+'()');
+  const old=pv&&pv.fn===s.fn?Object.fromEntries(pv.vars):{};
+  $('vars').innerHTML=s.vars.length?s.vars.map(([k,v])=>'<tr class="'+(old[k]!==v?'chg':'')+'"><td><b>'+esc(k)+'</b></td><td class="v">'+esc(v)+'</td></tr>').join(''):'<tr><td colspan="2" class="mut">No variables yet</td></tr>';
+  $('vout').innerHTML=esc(s.out)+(s.end&&s.err?'<span class="err">\n'+esc(s.err)+'</span>':'');
+  $('stepno').textContent=s.end?'Finished':'Step '+(pos+1)+' / '+(steps.length-1);
+  $('slider').value=pos;$('play').textContent=timer?'⏸ Pause':'▶ Play';
+}
+const go=n=>{pos=Math.max(0,Math.min(steps.length-1,n));draw()};
+const stop=()=>{clearInterval(timer);timer=null};
+$('next').onclick=()=>{stop();go(pos+1)};$('prev').onclick=()=>{stop();go(pos-1)};
+$('first').onclick=()=>{stop();go(0)};$('last').onclick=()=>{stop();go(steps.length-1)};
+$('slider').oninput=e=>{stop();go(+e.target.value)};
+$('play').onclick=()=>{if(timer){stop();draw();return}if(pos>=steps.length-1)pos=0;
+  timer=setInterval(()=>{if(pos>=steps.length-1){stop();draw()}else go(pos+1)},550);draw()};
+
+/* ---------- Add / edit problem ---------- */
+let editing=null;
+function trow(i='',o=''){const d=document.createElement('div');d.className='trow';
+  d.innerHTML='<textarea class="fld mono ti" rows="2" placeholder="Input"></textarea><textarea class="fld mono to" rows="2" placeholder="Expected output"></textarea><button class="sm" type="button" title="Remove">✕</button>';
+  d.children[0].value=i;d.children[1].value=o;d.children[2].onclick=()=>d.remove();$('fTests').appendChild(d)}
+function openForm(p){
+  editing=p||null;$('dTitle').textContent=p?'Edit problem':'Add a problem';
+  $('fTitle').value=p?.title||'';$('fDiff').value=p?.diff||'Easy';$('fDesc').value=p?.desc||'';$('fStart').value=p?.starter||'';
+  $('fTests').innerHTML='';(p?.tests?.length?p.tests:[{i:'',o:''}]).forEach(t=>trow(t.i,t.o));
+  $('dDel').hidden=!p;$('dlg').showModal();
+}
+$('addBtn').onclick=()=>openForm();$('addT').onclick=()=>trow();$('dCancel').onclick=()=>$('dlg').close();
+$('dSave').onclick=()=>{
+  const title=$('fTitle').value.trim();if(!title){$('fTitle').focus();return}
+  const tests=[...document.querySelectorAll('.trow')].map(r=>({i:r.querySelector('.ti').value,o:r.querySelector('.to').value})).filter(t=>t.o.trim()||t.i.trim());
+  const data={title,diff:$('fDiff').value,desc:$('fDesc').value.trim()||'(no description)',starter:$('fStart').value,tests};
+  if(editing){Object.assign(editing,data);delete solved[editing.id]}else{const id='u'+Date.now();problems.push({id,...data});editing={id}}
+  saveAll();$('dlg').close();const id=editing.id;delete codes[id];select(id);
+};
+$('dDel').onclick=()=>{if(!confirm('Delete this problem?'))return;problems=problems.filter(p=>p!==editing);saveAll();$('dlg').close();select('free')};
+$('theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()==='#0b0f1a';r.dataset.theme=d?'light':'dark'};
+
+/* ---------- Notes ---------- */
+let notes={};try{notes=JSON.parse(store.get('pylab-notes')||'{}')}catch(e){}
+let nEditing=false,nFs=17;
+const mdInline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+function md(t){
+  let h='',inCode=false,inUl=false;const closeUl=()=>{if(inUl){h+='</ul>';inUl=false}};
+  for(const l of t.split('\n')){
+    if(l.startsWith('```')){closeUl();h+=inCode?'</pre>':'<pre>';inCode=!inCode;continue}
+    if(inCode){h+=esc(l)+'\n';continue}
+    let m;
+    if(m=l.match(/^(#{1,3})\s+(.*)/)){closeUl();h+='<h'+m[1].length+'>'+mdInline(m[2])+'</h'+m[1].length+'>'}
+    else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(!inUl){h+='<ul>';inUl=true}h+='<li>'+mdInline(m[1])+'</li>'}
+    else{closeUl();if(l.trim())h+='<p style="margin:.3em 0;color:var(--ink)">'+mdInline(l)+'</p>'}
+  }
+  closeUl();if(inCode)h+='</pre>';return h;
+}
+function renderNotes(){
+  const t=notes[cur]||'';
+  $('nEdit').hidden=!nEditing;$('nView').hidden=nEditing;
+  $('nMode').textContent=nEditing?'👁 Preview':'✎ Edit';
+  $('nView').innerHTML=t.trim()?md(t):'<span class="mut">No notes yet – click Edit to write some.</span>';
+}
+function loadNotes(){nEditing=false;$('nEdit').value=notes[cur]||'';renderNotes()}
+$('nEdit').addEventListener('input',e=>{notes[cur]=e.target.value;store.set('pylab-notes',JSON.stringify(notes))});
+$('nMode').onclick=()=>{nEditing=!nEditing;renderNotes();if(nEditing)$('nEdit').focus()};
+$('nHide').onclick=()=>{const b=$('nBody');b.hidden=!b.hidden;$('nHide').textContent=b.hidden?'▸':'▾'};
+$('nA').onclick=()=>{nFs=Math.max(12,nFs-2);$('nView').style.fontSize=nFs+'px'};
+$('nB').onclick=()=>{nFs=Math.min(40,nFs+2);$('nView').style.fontSize=nFs+'px'};
+
+/* ---------- Datasets ---------- */
+const dsFiles={},dsSynced=new Set();
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function syncDs(p){for(const n in dsFiles){if(!dsSynced.has(n)){p.FS.writeFile(n,dsFiles[n]);dsSynced.add(n)}}}
+function renderDs(){
+  const k=Object.keys(dsFiles);
+  $('dsList').innerHTML=k.length?k.map(n=>'<div class="dsi"><span title="'+esc(n)+'">'+esc(n)+' <small class="mut">'+fmtSize(dsFiles[n].length)+'</small></span><button class="sm" data-n="'+encodeURIComponent(n)+'">✕</button></div>').join(''):'<small class="mut">No files yet</small>';
+  $('dsList').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const n=decodeURIComponent(b.dataset.n);delete dsFiles[n];dsSynced.delete(n);
+    if(py){try{py.FS.unlink(n)}catch(e){}}
+    renderDs();
+  });
+}
+async function addDs(name,bytes){
+  name=name.replace(/\s+/g,'_');dsFiles[name]=bytes;dsSynced.delete(name);renderDs();
+  if(/\.xlsx?$/i.test(name)){try{const p=await ensurePy();await p.loadPackage('openpyxl')}catch(e){}}
+}
+$('dsUp').onclick=()=>$('dsIn').click();
+$('dsIn').onchange=async e=>{
+  for(const f of e.target.files){
+    if(f.size>50*1048576){alert(f.name+' is larger than 50 MB – too big for the browser.');continue}
+    await addDs(f.name,new Uint8Array(await f.arrayBuffer()));
+  }
+  e.target.value='';
+};
+$('dsSample').onclick=()=>{
+  const rows=['name,age,city,marks'];
+  const names=['Asha','Ravi','Sneha','Kiran','Meena','Arjun','Divya','Rahul','Priya','Vikram'],cities=['Hyderabad','Chennai','Pune','Delhi'];
+  names.forEach((n,i)=>rows.push([n,18+i%6,cities[i%4],55+((i*13)%45)].join(',')));
+  addDs('students.csv',new TextEncoder().encode(rows.join('\n')+'\n'));
+};
+renderDs();
+
+select('free');
+ensurePy().catch(()=>{});
+</script>
+</body>
+</html>
